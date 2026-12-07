@@ -1,0 +1,46 @@
+{
+  "khana_dir": "data/raw/khana/dataset/khana",
+  "total_classes": 80,
+  "in_scope_classes": 30,
+  "total_valid_images_80": 131819,
+  "total_valid_images_30": 79410,
+  "hidden_junk_files_skipped": 16253,
+  "corrupt_files_skipped": 0,
+  "formats": {
+    "JPEG": 131554,
+    "PNG": 265
+  },
+  "color_modes": {
+    "RGB": 131554,
+    "P": 265
+  },
+  "scope_30_min_count": 267,
+  "scope_30_max_count": 7884,
+  "scope_30_imbalance_ratio": 29.53,
+  "median_width_px": 500,
+  "median_height_px": 500,
+  "corrupt_examples": [],
+  "splits": {
+    "seed": 42,
+    "khana_30_ratios": [
+      0.8,
+      0.1,
+      0.1
+    ],
+    "khana_30_counts": {
+      "train": 63528,
+      "val": 7946,
+      "test": 7936
+    },
+    "khana_80_ratios": [
+      0.7,
+      0.15,
+      0.15
+    ],
+    "khana_80_counts": {
+      "train": 92276,
+      "val": 19785,
+      "test": 19758
+    }
+  }
+}

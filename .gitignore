@@ -41,6 +41,8 @@ data/raw/khana/*.jpg
 data/raw/khana/*.png
 data/raw/weighed_photos/*.jpg
 data/raw/weighed_photos/*.png
+data/raw/weighed_photos/*.webp
+data/raw/weighed_photos/web_estimated/images/
 *.dvc/cache
 *.dvc/tmp
 
@@ -60,13 +62,19 @@ wandb/
 # Node (frontend)
 node_modules/
 src/app/frontend/build/
+src/app/frontend/dist/
 src/app/frontend/.next/
 
 # Logs
 *.log
 
-# Dataset - Khana
+# Dataset - Khana & INDB
 data/raw/khana/*
+data/raw/indb/
+data/splits/khana_*.csv
 
 # Raw Data
 /data/raw/ifct/IFCT 2017.pdf
+
+# Report
+Report/*

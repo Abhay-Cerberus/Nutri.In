@@ -1,4 +1,31 @@
-# Add one row per cooked-food reference only after checking the value directly.
-# Record source and reference_url so the comparison can be reproduced.
-# Values must be kcal per 100 g cooked and should match the recipe variant as closely as possible.
+# Directly checked cooked-food reference values (kcal per 100 g) from Indian Nutrient Databank (INDB 2024, Vijayakumar et al., PMC11277795).
+# Note: INDB.do divides total raw recipe nutrients by sum of raw ingredient weights (including water & deep-frying oil bath) without yield evaporation or oil drainage.
 dish_id,kcal_per100g,source,reference_url,notes
+aloo_gobi,106.2,"INDB 2024 (ASC171)",https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-/blob/main/INDB.xlsx,"Potato cauliflower (Aloo gobhi)"
+aloo_mutter,100.9,"INDB 2024 (ASC190)",https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-/blob/main/INDB.xlsx,"Pea potato curry (Aloo matar)"
+palak_paneer,77.7,"INDB 2024 (ASC215)",https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-/blob/main/INDB.xlsx,"Spinach paneer (Palak paneer) - no cream/low-oil variant"
+paneer_masala,176.5,"INDB 2024 (ASC195)",https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-/blob/main/INDB.xlsx,"Paneer curry"
+chana_masala,163.4,"INDB 2024 (ASC162)",https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-/blob/main/INDB.xlsx,"Chickpeas curry (Safed channa curry)"
+bhindi_masala,110.8,"INDB 2024 (BFP269)",https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-/blob/main/INDB.xlsx,"Okra/Lady's fingers fry (Bhindi sabzi)"
+anda_curry,117.5,"INDB 2024 (BFP240)",https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-/blob/main/INDB.xlsx,"Egg curry (Anda curry)"
+fish_curry,111.1,"INDB 2024 (ASC246)",https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-/blob/main/INDB.xlsx,"Fish curry (Machli curry)"
+rajma_chawal,143.7,"INDB 2024 (ASC165)",https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-/blob/main/INDB.xlsx,"Kidney bean curry (Rajmah curry, curry only without steamed rice)"
+biryani,174.6,"INDB 2024 (ASC123)",https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-/blob/main/INDB.xlsx,"Vegetable biryani/biriyani"
+dal_khichdi,102.2,"INDB 2024 (BFP556)",https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-/blob/main/INDB.xlsx,"Spinach khichri (Palak khichri/khichdi)"
+navratan_korma,131.4,"INDB 2024 (BFP204)",https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-/blob/main/INDB.xlsx,"Soya chunks korma (closest vegetable/protein korma in INDB)"
+chapati,202.3,"INDB 2024 (ASC096)",https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-/blob/main/INDB.xlsx,"Chapati/Roti (includes un-evaporated kneading water)"
+aloo_paratha,205.0,"INDB 2024 (ASC098)",https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-/blob/main/INDB.xlsx,"Potato parantha/paratha (Aloo ka parantha)"
+chole_bhature,793.2,"INDB 2024 (ASC143)",https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-/blob/main/INDB.xlsx,"Bhatura (includes 480ml frying bath oil in INDB raw sum)"
+puri_bhaji,737.6,"INDB 2024 (ASC107)",https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-/blob/main/INDB.xlsx,"Poori (includes 480ml frying bath oil in INDB raw sum)"
+garlic_naan,286.4,"INDB 2024 (ASC142)",https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-/blob/main/INDB.xlsx,"Naan (plain tandoori naan without extra garlic butter)"
+masala_dosa,164.6,"INDB 2024 (ASC146)",https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-/blob/main/INDB.xlsx,"Masala dosa"
+idli,137.5,"INDB 2024 (ASC144)",https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-/blob/main/INDB.xlsx,"Idli (includes 120ml soaking/steaming water)"
+medu_vada,745.5,"INDB 2024 (BFP436)",https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-/blob/main/INDB.xlsx,"Plain urad dal vada / Medu vada (includes 240ml frying bath oil)"
+uttapam,255.9,"INDB 2024 (BFP152)",https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-/blob/main/INDB.xlsx,"Uttapam"
+poha,180.5,"INDB 2024 (BFP045)",https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-/blob/main/INDB.xlsx,"Vegetable poha"
+samosa,443.1,"INDB 2024 (BFP431)",https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-/blob/main/INDB.xlsx,"Vegetable samosa (includes 240ml frying bath oil)"
+pav_bhaji,96.5,"INDB 2024 (OSR112)",https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-/blob/main/INDB.xlsx,"Pav bhaji"
+dhokla,216.5,"INDB 2024 (ASC474)",https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-/blob/main/INDB.xlsx,"Dhokla"
+onion_pakoda,674.6,"INDB 2024 (ASC352)",https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-/blob/main/INDB.xlsx,"Onion pakora/pakoda (includes 480ml frying bath oil)"
+seekh_kebab,133.9,"INDB 2024 (BFP199)",https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-/blob/main/INDB.xlsx,"Mutton seekh kebab (mutton variant in INDB)"
+hara_bhara_kabab,688.0,"INDB 2024 (ASC371)",https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-/blob/main/INDB.xlsx,"Spinach chickpeas cutlet (includes frying bath oil)"

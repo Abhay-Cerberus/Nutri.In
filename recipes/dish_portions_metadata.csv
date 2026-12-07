@@ -1,0 +1,36 @@
+# Dish-level portion categories, Khana class mappings, and provisional geometry priors.
+# Portion categories and height ranges align with SCOPE.md.
+# Bulk densities (g/cm3) and nominal height_prior_cm are provisional engineering defaults for the Stage 4 geometry baseline;
+# replace with measured water-displacement/INFOODS densities during Stage 4 validation.
+dish_id,khana_class,portion_category,height_prior_cm,height_min_cm,height_max_cm,density_g_per_cm3,density_status
+aloo_gobi,aloo gobi,pooled_gravy,2.5,1.5,4.0,0.85,provisional_estimate
+aloo_mutter,aloo mutter,pooled_gravy,2.8,1.8,4.0,0.95,provisional_estimate
+palak_paneer,palak paneer,pooled_gravy,2.5,1.5,4.0,0.98,provisional_estimate
+paneer_masala,paneer masala,pooled_gravy,2.8,1.8,4.0,0.98,provisional_estimate
+chana_masala,chana masala,pooled_gravy,2.8,1.8,4.0,0.95,provisional_estimate
+bhindi_masala,bhindi masala,pooled_gravy,2.2,1.2,3.5,0.75,provisional_estimate
+anda_curry,anda curry,pooled_gravy,3.0,2.0,4.5,0.98,provisional_estimate
+fish_curry,fish curry,liquid,2.8,1.8,4.5,1.02,provisional_estimate
+rajma_chawal,rajma chawal,mounded,4.0,2.5,6.0,0.92,provisional_estimate
+biryani,biryani,mounded,4.5,2.5,6.5,0.78,provisional_estimate
+dal_khichdi,dal khichdi,mounded,3.5,2.0,5.5,0.98,provisional_estimate
+navratan_korma,navratan korma,pooled_gravy,2.8,1.8,4.0,0.96,provisional_estimate
+chapati,chapati,flat,0.4,0.2,0.8,0.85,provisional_estimate
+aloo_paratha,aloo paratha,flat,0.8,0.4,1.5,0.90,provisional_estimate
+chole_bhature,chole bhature,mixed,3.0,1.5,5.0,0.80,provisional_estimate
+puri_bhaji,puri bhaji,mixed,2.8,1.5,4.5,0.82,provisional_estimate
+garlic_naan,garlic naan,flat,0.8,0.4,1.5,0.72,provisional_estimate
+amritsari_kulcha,amritsari kulcha,flat,1.0,0.5,1.8,0.85,provisional_estimate
+masala_dosa,masala dosa,flat,1.2,0.5,2.5,0.68,provisional_estimate
+idli,idli,countable,2.8,2.0,3.5,0.65,provisional_estimate
+medu_vada,medu vada,countable,2.5,1.8,3.2,0.72,provisional_estimate
+uttapam,uttapam,flat,1.0,0.5,1.8,0.78,provisional_estimate
+poha,poha,mounded,3.5,2.0,5.5,0.65,provisional_estimate
+samosa,samosa,countable,3.5,2.5,4.5,0.70,provisional_estimate
+vada_pav,vada pav,countable,4.5,3.5,5.5,0.55,provisional_estimate
+pav_bhaji,pav bhaji,liquid,2.5,1.5,4.0,0.92,provisional_estimate
+dhokla,dhokla,countable,2.5,1.8,3.5,0.68,provisional_estimate
+onion_pakoda,onion pakoda,countable,2.5,1.5,4.0,0.62,provisional_estimate
+seekh_kebab,seekh kebab,countable,2.2,1.5,3.0,0.90,provisional_estimate
+hara_bhara_kabab,hara bhara kabab,countable,1.8,1.2,2.5,0.85,provisional_estimate
+

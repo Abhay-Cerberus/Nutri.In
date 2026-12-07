@@ -1,0 +1,19 @@
+# Source: UK CoFID 2021 (McCance and Widdowson) & USDA FoodData Central, extracted via INDB (Vijayakumar et al. 2024, github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-).
+# Covers ingredients absent from IFCT 2017 Table 1 (gram flour/besan, rice flour, oils, ghee, butter, cream, curd, white sugar, garam masala, pav bread).
+# Trace ('Tr') protein/carbohydrate values are mapped to 0.0 g following INDB.do.
+fct_code,food_name,energy_kj_per100g,energy_kcal_per100g,protein_g_per100g,carbs_g_per100g,fat_g_per100g,source
+A504,"Flour, gram",1498,353.0,22.7,57.0,5.4,UK CoFID 2021 (via INDB)
+A505,"Flour, rice",1531,366.0,6.4,80.1,0.8,UK CoFID 2021 (via INDB)
+B509,"Chickpeas, mature seeds, raw",1580,378.0,20.5,63.0,6.04,USDA FDC (via INDB)
+G523,"Garam masala",1592,379.0,15.6,45.2,15.1,UK CoFID 2021 (via INDB)
+I502,"Sugar, white",1680,394.0,0.0,105.0,0.0,UK CoFID 2021 (via INDB)
+L515,"Cream, fluid, light",815,195.0,2.96,3.66,19.1,USDA FDC (via INDB)
+L519,"Cream, fresh, single",798,193.0,3.3,2.2,19.1,UK CoFID 2021 (via INDB)
+L520,"Yogurt, whole milk, plain",333,79.0,5.7,7.8,3.0,UK CoFID 2021 (via INDB)
+T500,"Butter, salted",3059,744.0,0.6,0.6,82.2,UK CoFID 2021 (via INDB)
+T501,"Butter, unsalted",3059,744.0,0.6,0.6,82.2,UK CoFID 2021 (via INDB)
+T506,"Ghee, butter",3611,878.0,0.1,0.0,97.6,UK CoFID 2021 (via INDB)
+T508,"Oil, sunflower",3696,899.0,0.0,0.0,99.9,UK CoFID 2021 (via INDB)
+T510,"Oil, mustard",3700,884.0,0.0,0.0,100.0,USDA FDC (via INDB)
+U507,"White hamburger buns (Pav)",1071.1,256.0,9.3,48.84,3.49,USDA FDC (via INDB)
+U511,"Bread, white, average",1004,236.0,8.7,48.7,2.1,UK CoFID 2021 (via INDB)

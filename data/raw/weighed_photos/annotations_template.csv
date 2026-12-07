@@ -1,0 +1,6 @@
+# Master Annotation Sheet Template for Stage 2 Weighed Photos
+# Copy to data/raw/weighed_photos/annotations.csv and add one row per weighed photo.
+# Do NOT alter column headers. Remove comment lines if importing into tools that reject '#' headers,
+# though src/utils/dataset_qa.py skips '#' comment lines automatically.
+image_id,filename,dish_id,true_cooked_grams,portion_size,plate_type,lighting,angle,reference_object_present,raw_weighed,raw_total_grams,collector,timestamp,notes
+

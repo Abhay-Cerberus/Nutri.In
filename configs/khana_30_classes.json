@@ -1,0 +1,185 @@
+{
+  "num_classes": 30,
+  "classes": [
+    {
+      "label_idx": 0,
+      "dish_id": "aloo_gobi",
+      "khana_class": "aloo gobi",
+      "portion_category": "pooled_gravy"
+    },
+    {
+      "label_idx": 1,
+      "dish_id": "aloo_mutter",
+      "khana_class": "aloo mutter",
+      "portion_category": "pooled_gravy"
+    },
+    {
+      "label_idx": 2,
+      "dish_id": "aloo_paratha",
+      "khana_class": "aloo paratha",
+      "portion_category": "flat"
+    },
+    {
+      "label_idx": 3,
+      "dish_id": "amritsari_kulcha",
+      "khana_class": "amritsari kulcha",
+      "portion_category": "flat"
+    },
+    {
+      "label_idx": 4,
+      "dish_id": "anda_curry",
+      "khana_class": "anda curry",
+      "portion_category": "pooled_gravy"
+    },
+    {
+      "label_idx": 5,
+      "dish_id": "bhindi_masala",
+      "khana_class": "bhindi masala",
+      "portion_category": "pooled_gravy"
+    },
+    {
+      "label_idx": 6,
+      "dish_id": "biryani",
+      "khana_class": "biryani",
+      "portion_category": "mounded"
+    },
+    {
+      "label_idx": 7,
+      "dish_id": "chana_masala",
+      "khana_class": "chana masala",
+      "portion_category": "pooled_gravy"
+    },
+    {
+      "label_idx": 8,
+      "dish_id": "chapati",
+      "khana_class": "chapati",
+      "portion_category": "flat"
+    },
+    {
+      "label_idx": 9,
+      "dish_id": "chole_bhature",
+      "khana_class": "chole bhature",
+      "portion_category": "mixed"
+    },
+    {
+      "label_idx": 10,
+      "dish_id": "dal_khichdi",
+      "khana_class": "dal khichdi",
+      "portion_category": "mounded"
+    },
+    {
+      "label_idx": 11,
+      "dish_id": "dhokla",
+      "khana_class": "dhokla",
+      "portion_category": "countable"
+    },
+    {
+      "label_idx": 12,
+      "dish_id": "fish_curry",
+      "khana_class": "fish curry",
+      "portion_category": "liquid"
+    },
+    {
+      "label_idx": 13,
+      "dish_id": "garlic_naan",
+      "khana_class": "garlic naan",
+      "portion_category": "flat"
+    },
+    {
+      "label_idx": 14,
+      "dish_id": "hara_bhara_kabab",
+      "khana_class": "hara bhara kabab",
+      "portion_category": "countable"
+    },
+    {
+      "label_idx": 15,
+      "dish_id": "idli",
+      "khana_class": "idli",
+      "portion_category": "countable"
+    },
+    {
+      "label_idx": 16,
+      "dish_id": "masala_dosa",
+      "khana_class": "masala dosa",
+      "portion_category": "flat"
+    },
+    {
+      "label_idx": 17,
+      "dish_id": "medu_vada",
+      "khana_class": "medu vada",
+      "portion_category": "countable"
+    },
+    {
+      "label_idx": 18,
+      "dish_id": "navratan_korma",
+      "khana_class": "navratan korma",
+      "portion_category": "pooled_gravy"
+    },
+    {
+      "label_idx": 19,
+      "dish_id": "onion_pakoda",
+      "khana_class": "onion pakoda",
+      "portion_category": "countable"
+    },
+    {
+      "label_idx": 20,
+      "dish_id": "palak_paneer",
+      "khana_class": "palak paneer",
+      "portion_category": "pooled_gravy"
+    },
+    {
+      "label_idx": 21,
+      "dish_id": "paneer_masala",
+      "khana_class": "paneer masala",
+      "portion_category": "pooled_gravy"
+    },
+    {
+      "label_idx": 22,
+      "dish_id": "pav_bhaji",
+      "khana_class": "pav bhaji",
+      "portion_category": "liquid"
+    },
+    {
+      "label_idx": 23,
+      "dish_id": "poha",
+      "khana_class": "poha",
+      "portion_category": "mounded"
+    },
+    {
+      "label_idx": 24,
+      "dish_id": "puri_bhaji",
+      "khana_class": "puri bhaji",
+      "portion_category": "mixed"
+    },
+    {
+      "label_idx": 25,
+      "dish_id": "rajma_chawal",
+      "khana_class": "rajma chawal",
+      "portion_category": "mounded"
+    },
+    {
+      "label_idx": 26,
+      "dish_id": "samosa",
+      "khana_class": "samosa",
+      "portion_category": "countable"
+    },
+    {
+      "label_idx": 27,
+      "dish_id": "seekh_kebab",
+      "khana_class": "seekh kebab",
+      "portion_category": "countable"
+    },
+    {
+      "label_idx": 28,
+      "dish_id": "uttapam",
+      "khana_class": "uttapam",
+      "portion_category": "flat"
+    },
+    {
+      "label_idx": 29,
+      "dish_id": "vada_pav",
+      "khana_class": "vada pav",
+      "portion_category": "countable"
+    }
+  ]
+}

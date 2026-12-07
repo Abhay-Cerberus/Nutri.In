@@ -1,28 +1,27 @@
-"""Nutrition calculation using per-ingredient nutrients and recipe yield.
+"""Nutrition calculation using per-ingredient FCT nutrients and recipe yield.
 
-For each ingredient, the engine uses its IFCT 2017 code when available. A
-clearly marked provisional override may be used for foods that are not in the
-project's IFCT lookup. Raw nutrient totals are divided by the recipe's cooked
-yield to estimate nutrients per 100 g cooked.
-
-This implements the moisture-adjustment calculation discussed by Chiplonkar
-and Agte (2007); the estimates here are not validated against lab analyses.
+For each ingredient, the engine resolves IFCT 2017 Table 1 codes (`ifct_code`),
+verified auxiliary CoFID/USDA codes (`fct_code`, for foods absent from IFCT
+2017 such as edible oils, ghee, butter, cream, curd, besan, rice flour, and
+garam masala), or explicitly marked provisional overrides. Raw nutrient totals
+are scaled by (100 / cooked_total_g) following the moisture-adjustment formula
+discussed by Chiplonkar and Agte (2007).
 """
 
-import json
 import csv
+import json
 import math
 import os
-from typing import Dict, Optional, List, Mapping, Any
+from typing import Any, Dict, List, Mapping, Optional
 
-# Paths
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.abspath(os.path.join(BASE_DIR, "..", ".."))
 RECIPE_FILE = os.path.join(PROJECT_ROOT, "recipes", "recipes.json")
 IFCT_FILE = os.path.join(PROJECT_ROOT, "recipes", "ifct_lookup.csv")
+AUX_FCT_FILE = os.path.join(PROJECT_ROOT, "recipes", "cofid_usda_lookup.csv")
 
 
-def load_recipes(filepath: str = RECIPE_FILE) -> Dict:
+def load_recipes(filepath: str = RECIPE_FILE) -> Dict[str, Dict[str, Any]]:
     """Load the recipe table from JSON, indexed by dish_id."""
     with open(filepath, "r", encoding="utf-8") as f:
         data = json.load(f)
@@ -31,7 +30,7 @@ def load_recipes(filepath: str = RECIPE_FILE) -> Dict:
     if not isinstance(dishes, list):
         raise ValueError("recipes.json must contain a 'dishes' list")
 
-    indexed = {}
+    indexed: Dict[str, Dict[str, Any]] = {}
     for dish in dishes:
         dish_id = dish.get("dish_id")
         if not dish_id:
@@ -42,36 +41,52 @@ def load_recipes(filepath: str = RECIPE_FILE) -> Dict:
     return indexed
 
 
-def load_ifct(filepath: str = IFCT_FILE) -> Dict:
-    """Load IFCT lookup rows from CSV, ignoring leading comment lines."""
-    ifct = {}
+def _load_fct_csv(filepath: str, code_col: str, default_source: str) -> Dict[str, Dict[str, Any]]:
+    """Shared CSV loader for IFCT and auxiliary CoFID/USDA lookup tables."""
+    table: Dict[str, Dict[str, Any]] = {}
     with open(filepath, "r", encoding="utf-8") as f:
         rows = (line for line in f if line.strip() and not line.lstrip().startswith("#"))
         reader = csv.DictReader(rows)
         required = {
-            "ifct_code", "food_name", "energy_kcal_per100g",
-            "protein_g_per100g", "carbs_g_per100g", "fat_g_per100g",
+            code_col,
+            "food_name",
+            "energy_kcal_per100g",
+            "protein_g_per100g",
+            "carbs_g_per100g",
+            "fat_g_per100g",
         }
         if not reader.fieldnames or not required.issubset(reader.fieldnames):
             raise ValueError(
-                f"IFCT CSV is missing required columns: {sorted(required - set(reader.fieldnames or []))}"
+                f"FCT CSV {filepath} is missing required columns: {sorted(required - set(reader.fieldnames or []))}"
             )
         for row in reader:
-            code = row["ifct_code"].strip()
+            code = row[code_col].strip()
             if not code:
                 continue
-            if code in ifct:
-                raise ValueError(f"Duplicate IFCT code in CSV: {code}")
-            ifct[code] = {
+            if code in table:
+                raise ValueError(f"Duplicate FCT code in {filepath}: {code}")
+            table[code] = {
                 "food_name": row["food_name"],
                 "kcal": float(row["energy_kcal_per100g"]),
                 "protein": float(row["protein_g_per100g"]),
                 "carbs": float(row["carbs_g_per100g"]),
                 "fat": float(row["fat_g_per100g"]),
-                "source": row.get("source", "IFCT 2017"),
+                "source": row.get("source", default_source),
                 "pdf_page": row.get("pdf_page", ""),
             }
-    return ifct
+    return table
+
+
+def load_ifct(filepath: str = IFCT_FILE) -> Dict[str, Dict[str, Any]]:
+    """Load IFCT 2017 lookup rows from CSV, ignoring leading comment lines."""
+    return _load_fct_csv(filepath, code_col="ifct_code", default_source="IFCT 2017")
+
+
+def load_aux_fct(filepath: str = AUX_FCT_FILE) -> Dict[str, Dict[str, Any]]:
+    """Load verified non-IFCT CoFID/USDA rows from CSV when present."""
+    if not os.path.isfile(filepath):
+        return {}
+    return _load_fct_csv(filepath, code_col="fct_code", default_source="CoFID/USDA")
 
 
 def _non_negative_number(value: Any, field: str) -> float:
@@ -85,48 +100,61 @@ def _non_negative_number(value: Any, field: str) -> float:
     return number
 
 
-def _ingredient_nutrients(ingredient: Mapping[str, Any], ifct: Mapping[str, Any]) -> Dict[str, Any]:
-    """Resolve nutrient values from IFCT or an explicit provisional override."""
-    code = ingredient.get("ifct_code")
-    if code:
-        if code not in ifct:
-            name = ingredient.get("name", "unnamed ingredient")
-            raise ValueError(f"{name} references unknown IFCT code {code!r}")
-        values = ifct[code]
-        source = f"{values.get('source', 'IFCT 2017')} ({code})"
+def _ingredient_nutrients(
+    ingredient: Mapping[str, Any],
+    ifct: Mapping[str, Any],
+    aux_fct: Optional[Mapping[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Resolve nutrient values from IFCT 2017, auxiliary CoFID/USDA, or explicit provisional override."""
+    name = ingredient.get("name", "unnamed ingredient")
+    ifct_code = ingredient.get("ifct_code")
+    fct_code = ingredient.get("fct_code")
+    is_provisional = False
+
+    if ifct_code:
+        if ifct_code not in ifct:
+            raise ValueError(f"{name} references unknown IFCT code {ifct_code!r}")
+        values = ifct[ifct_code]
+        source = f"{values.get('source', 'IFCT 2017')} ({ifct_code})"
         if values.get("pdf_page"):
             source += f", PDF page {values['pdf_page']}"
+        if ingredient.get("source_note"):
+            is_provisional = True
+    elif fct_code:
+        if not aux_fct or fct_code not in aux_fct:
+            raise ValueError(f"{name} references unknown auxiliary FCT code {fct_code!r}")
+        values = aux_fct[fct_code]
+        source = f"{values.get('source', 'CoFID/USDA')} ({fct_code})"
     else:
         values = ingredient.get("nutrition_per100g")
         source = ingredient.get("nutrition_source")
         if not isinstance(values, dict) or not source:
-            name = ingredient.get("name", "unnamed ingredient")
             raise ValueError(
-                f"{name} needs a valid ifct_code or an explicit nutrition_per100g override and source"
+                f"{name} needs a valid ifct_code, fct_code, or explicit nutrition_per100g override and source"
             )
+        is_provisional = True
 
-    nutrients = {
-        "kcal": _non_negative_number(values.get("kcal"), f"{ingredient.get('name', 'ingredient')} kcal"),
-        "protein": _non_negative_number(values.get("protein"), f"{ingredient.get('name', 'ingredient')} protein"),
-        "carbs": _non_negative_number(values.get("carbs"), f"{ingredient.get('name', 'ingredient')} carbs"),
-        "fat": _non_negative_number(values.get("fat"), f"{ingredient.get('name', 'ingredient')} fat"),
+    return {
+        "kcal": _non_negative_number(values.get("kcal"), f"{name} kcal"),
+        "protein": _non_negative_number(values.get("protein"), f"{name} protein"),
+        "carbs": _non_negative_number(values.get("carbs"), f"{name} carbs"),
+        "fat": _non_negative_number(values.get("fat"), f"{name} fat"),
         "source": source,
         "source_note": ingredient.get("source_note", ""),
+        "is_provisional": is_provisional,
     }
-    return nutrients
 
 
-def compute_raw_totals(dish: Dict, ifct: Optional[Dict] = None) -> Dict:
-    """
-    Compute total raw nutrient contributions for a recipe.
-
-    For each ingredient:
-      nutrient_contribution = (raw_g / 100) * nutrient_per100g
-
-    Returns dict with total kcal, protein, carbs, fat from raw ingredients.
-    """
+def compute_raw_totals(
+    dish: Dict[str, Any],
+    ifct: Optional[Mapping[str, Any]] = None,
+    aux_fct: Optional[Mapping[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Compute total raw nutrient contributions for a recipe."""
     if ifct is None:
         ifct = load_ifct()
+    if aux_fct is None:
+        aux_fct = load_aux_fct()
 
     ingredients = dish.get("ingredients")
     if not isinstance(ingredients, list) or not ingredients:
@@ -142,13 +170,13 @@ def compute_raw_totals(dish: Dict, ifct: Optional[Dict] = None) -> Dict:
 
     for ing in ingredients:
         raw_g = _non_negative_number(ing.get("raw_g"), f"{ing.get('name', 'ingredient')} raw_g")
-        values = _ingredient_nutrients(ing, ifct)
+        values = _ingredient_nutrients(ing, ifct, aux_fct)
         total_kcal += (values["kcal"] / 100.0) * raw_g
         total_protein += (values["protein"] / 100.0) * raw_g
         total_carbs += (values["carbs"] / 100.0) * raw_g
         total_fat += (values["fat"] / 100.0) * raw_g
         sources.add(values["source"])
-        if not ing.get("ifct_code") or ing.get("source_note"):
+        if values["is_provisional"]:
             provisional_ingredients.append(ing.get("name", "unnamed ingredient"))
 
     return {
@@ -161,17 +189,13 @@ def compute_raw_totals(dish: Dict, ifct: Optional[Dict] = None) -> Dict:
     }
 
 
-def compute_cooked_per100g(dish: Dict, ifct: Optional[Dict] = None) -> Dict:
-    """
-    Compute per-100g cooked nutrients using recipe yield adjustment.
-
-    cooked_per100g = raw_total_nutrients * (100 / cooked_total_g)
-
-    This is the moisture correction: if cooking adds water (e.g., rice),
-    nutrients per 100g decrease; if cooking removes water (e.g., frying),
-    nutrients per 100g increase.
-    """
-    raw_totals = compute_raw_totals(dish, ifct)
+def compute_cooked_per100g(
+    dish: Dict[str, Any],
+    ifct: Optional[Mapping[str, Any]] = None,
+    aux_fct: Optional[Mapping[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Compute per-100g cooked nutrients via Chiplonkar moisture-correction scaling."""
+    raw_totals = compute_raw_totals(dish, ifct, aux_fct)
     cooked_total = _non_negative_number(dish.get("cooked_total_g"), "cooked_total_g")
     if cooked_total == 0:
         raise ValueError(f"Recipe {dish.get('dish_id', '<unknown>')} must have cooked_total_g > 0")
@@ -190,25 +214,12 @@ def compute_cooked_per100g(dish: Dict, ifct: Optional[Dict] = None) -> Dict:
 def compute_nutrition(
     dish_id: str,
     cooked_grams: float,
-    recipes: Optional[Dict] = None,
+    recipes: Optional[Mapping[str, Any]] = None,
     uncertainty_pct: float = 25.0,
-    ifct: Optional[Dict] = None,
-) -> Dict:
-    """
-    Compute nutrition from dish identification and portion weight.
-
-    Args:
-        dish_id: Identifier matching recipes.json
-        cooked_grams: Estimated cooked weight in grams
-        recipes: Pre-loaded recipe dict (optional, loads from file if None)
-        uncertainty_pct: Portion-mass uncertainty percentage (default 25%). This
-            does not include uncertainty in recipe composition or cooking yield.
-        ifct: Pre-loaded IFCT lookup table (optional).
-
-    Returns:
-        Dict with keys: kcal, protein_g, carbs_g, fat_g, kcal_range, grams_range,
-        plus per-100g cooked values and metadata.
-    """
+    ifct: Optional[Mapping[str, Any]] = None,
+    aux_fct: Optional[Mapping[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Compute nutrition from dish identification and cooked portion weight."""
     cooked_grams = _non_negative_number(cooked_grams, "cooked_grams")
     uncertainty_pct = _non_negative_number(uncertainty_pct, "uncertainty_pct")
     if uncertainty_pct > 100:
@@ -221,16 +232,14 @@ def compute_nutrition(
         raise ValueError(f"Unknown dish_id: {dish_id}. Available: {list(recipes.keys())}")
 
     dish = recipes[dish_id]
-    per100g = compute_cooked_per100g(dish, ifct)
+    per100g = compute_cooked_per100g(dish, ifct, aux_fct)
 
-    # Scale to actual portion
     portion_scale = cooked_grams / 100.0
     kcal = per100g["kcal_per100g"] * portion_scale
     protein = per100g["protein_per100g"] * portion_scale
     carbs = per100g["carbs_per100g"] * portion_scale
     fat = per100g["fat_per100g"] * portion_scale
 
-    # Uncertainty range (±uncertainty_pct)
     factor = uncertainty_pct / 100.0
     kcal_low = kcal * (1 - factor)
     kcal_high = kcal * (1 + factor)
@@ -256,25 +265,27 @@ def compute_nutrition(
         "input_sources": per100g["input_sources"],
         "provisional_ingredients": per100g["provisional_ingredients"],
         "uncertainty_basis": (
-            "Portion mass only; recipe composition and cooked yield uncertainty are not quantified."
+            "Portion mass only; cooked yield uncertainty awaits Stage 2 weighed kitchen measurements."
         ),
     }
 
 
 def compute_all_per100g(
-    recipes: Optional[Dict] = None,
-    ifct: Optional[Dict] = None,
-) -> List[Dict]:
-    """
-    Compute per-100g cooked values for ALL dishes.
-    Returns a list of dicts suitable for the sanity-check table.
-    """
+    recipes: Optional[Mapping[str, Any]] = None,
+    ifct: Optional[Mapping[str, Any]] = None,
+    aux_fct: Optional[Mapping[str, Any]] = None,
+) -> List[Dict[str, Any]]:
+    """Compute per-100g cooked values for ALL dishes."""
     if recipes is None:
         recipes = load_recipes()
+    if ifct is None:
+        ifct = load_ifct()
+    if aux_fct is None:
+        aux_fct = load_aux_fct()
 
     results = []
     for dish_id, dish in recipes.items():
-        per100g = compute_cooked_per100g(dish, ifct)
+        per100g = compute_cooked_per100g(dish, ifct, aux_fct)
         results.append({
             "dish_id": dish_id,
             "dish_name": dish["dish_name"],
@@ -301,20 +312,11 @@ if __name__ == "__main__":
 
     recipes = load_recipes()
     print(f"\nLoaded {len(recipes)} recipes.\n")
-
-    # Print per-100g cooked values for all dishes
     print(f"{'Dish':<25} {'kcal/100g':>10} {'P/100g':>8} {'C/100g':>8} {'F/100g':>8} {'Conf':>8}")
     print("-" * 75)
 
-    all_results = compute_all_per100g(recipes)
-    for r in all_results:
-        print(f"{r['dish_name']:<25} {r['kcal_per100g']:>10.1f} {r['protein_per100g']:>8.1f} "
-              f"{r['carbs_per100g']:>8.1f} {r['fat_per100g']:>8.1f} {r['confidence']:>8}")
-
-    # Example: compute nutrition for a specific dish
-    print("\n" + "=" * 80)
-    print("Example: Palak Paneer, 200g cooked")
-    print("=" * 80)
-    result = compute_nutrition("palak_paneer", 200.0, recipes)
-    for k, v in result.items():
-        print(f"  {k}: {v}")
+    for r in compute_all_per100g(recipes):
+        print(
+            f"{r['dish_name']:<25} {r['kcal_per100g']:>10.1f} {r['protein_per100g']:>8.1f} "
+            f"{r['carbs_per100g']:>8.1f} {r['fat_per100g']:>8.1f} {r['confidence']:>8}"
+        )

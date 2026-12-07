@@ -1,0 +1,92 @@
+{
+  "run_name": "mobilenetv3_demo",
+  "model": "mobilenetv3_large_100",
+  "best_val_top1": 0.8789,
+  "checkpoint": "weights\\mobilenetv3_demo_best.pt",
+  "history": [
+    {
+      "epoch": 1,
+      "elapsed_sec": 400.9,
+      "train": {
+        "loss": 1.4728,
+        "top1": 0.5889,
+        "top5": 0.842
+      },
+      "val": {
+        "loss": 0.7246,
+        "top1": 0.7858,
+        "top5": 0.9606
+      }
+    },
+    {
+      "epoch": 2,
+      "elapsed_sec": 204.2,
+      "train": {
+        "loss": 0.6573,
+        "top1": 0.7922,
+        "top5": 0.9619
+      },
+      "val": {
+        "loss": 0.53,
+        "top1": 0.8436,
+        "top5": 0.9765
+      }
+    },
+    {
+      "epoch": 3,
+      "elapsed_sec": 197.6,
+      "train": {
+        "loss": 0.5042,
+        "top1": 0.8322,
+        "top5": 0.974
+      },
+      "val": {
+        "loss": 0.4646,
+        "top1": 0.8622,
+        "top5": 0.9829
+      }
+    },
+    {
+      "epoch": 4,
+      "elapsed_sec": 197.5,
+      "train": {
+        "loss": 0.4298,
+        "top1": 0.8545,
+        "top5": 0.9786
+      },
+      "val": {
+        "loss": 0.4241,
+        "top1": 0.8718,
+        "top5": 0.9858
+      }
+    },
+    {
+      "epoch": 5,
+      "elapsed_sec": 196.3,
+      "train": {
+        "loss": 0.3853,
+        "top1": 0.8657,
+        "top5": 0.9815
+      },
+      "val": {
+        "loss": 0.4163,
+        "top1": 0.8772,
+        "top5": 0.9858
+      }
+    },
+    {
+      "epoch": 6,
+      "elapsed_sec": 191.5,
+      "train": {
+        "loss": 0.3627,
+        "top1": 0.8712,
+        "top5": 0.9838
+      },
+      "val": {
+        "loss": 0.4056,
+        "top1": 0.8789,
+        "top5": 0.9865
+      }
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "base_dir": "data/raw/weighed_photos/web_estimated",
+  "total_rows": 412,
+  "weight_status_counts": {
+    "estimated_not_measured": 412
+  },
+  "estimated_weight_g_buckets": {
+    "80": 50,
+    "130": 38,
+    "150": 154,
+    "250": 59,
+    "60": 35,
+    "200": 67,
+    "40": 9
+  },
+  "is_scale_weighed_ground_truth": false,
+  "exact_scope_matches_count": 21,
+  "exact_scope_dishes_covered": 18,
+  "exact_scope_dish_counts": {
+    "aloo_gobi": 1,
+    "aloo_mutter": 1,
+    "aloo_paratha": 2,
+    "anda_curry": 1,
+    "chana_masala": 1,
+    "chapati": 2,
+    "chole_bhature": 1,
+    "dal_khichdi": 1,
+    "idli": 1,
+    "medu_vada": 1,
+    "palak_paneer": 1,
+    "paneer_masala": 1,
+    "pav_bhaji": 2,
+    "poha": 1,
+    "puri_bhaji": 1,
+    "rajma_chawal": 1,
+    "samosa": 1,
+    "vada_pav": 1
+  },
+  "substring_scope_matches_count": 41,
+  "substring_scope_dishes_covered": 20,
+  "missing_files": [],
+  "corrupt_files": [],
+  "formats": {
+    "WEBP": 365,
+    "JPEG": 47
+  },
+  "blurry_count": 0,
+  "blurry_files": [],
+  "exact_duplicate_groups": [],
+  "near_duplicate_pairs": [
+    {
+      "file_a": "images/photo_0250.webp",
+      "file_b": "images/photo_0363.webp",
+      "hamming_distance": 0
+    }
+  ]
+}

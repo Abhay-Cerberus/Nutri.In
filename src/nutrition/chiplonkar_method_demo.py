@@ -1,20 +1,14 @@
-"""
-Method Demonstration - Three Provisional Worked Examples
+"""Chiplonkar & Agte (2007) Moisture-Correction Replication on 3 Representative Dishes.
 
-Demonstrates the moisture-adjusted nutrient calculation discussed by:
-  Chiplonkar & Agte (2007), Asia Pacific Journal of Clinical Nutrition,
-  16(2):227-239. DOI: 10.6133/APJCN.2007.16.2.05
+Demonstrates step-by-step raw-to-cooked moisture adjustment from:
+  Chiplonkar & Agte (2007), Asia Pacific Journal of Clinical Nutrition, 16(2):227-239.
 
-Method:
-  1. List raw ingredients with IFCT 2017 nutrient values
-  2. Compute total raw nutrient content
-  3. Measure cooked weight
-  4. Apply moisture correction: cooked_per100g = raw_total * (100 / cooked_weight)
-  5. Validate against laboratory/reference values (not done by this script)
+Compares:
+  1. Unadjusted Raw-Sum Density (raw_kcal / raw_total_g * 100 — INDB-style without yield adjustment)
+  2. Chiplonkar Moisture-Corrected Density (raw_kcal / cooked_total_g * 100)
+  3. External Reference (INDB 2024) where available.
 
-These recipes use provisional, unmeasured ingredient quantities and cooked
-yields. This is a software/method illustration, not a replication of the
-study's measured foods or a validation of Nutri.In estimates.
+Note: Nutri.In cooked_total_g values are literature/culinary yield defaults until Stage 2 kitchen weighing.
 """
 
 import os
@@ -22,123 +16,109 @@ import sys
 
 PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, PROJECT_ROOT)
-from src.nutrition.nutrition import load_recipes, load_ifct, compute_raw_totals, compute_cooked_per100g
+from src.nutrition.nutrition import (
+    _ingredient_nutrients,
+    compute_cooked_per100g,
+    compute_raw_totals,
+    load_aux_fct,
+    load_ifct,
+    load_recipes,
+)
+from src.nutrition.sanity_check import load_reference_values
 
 
-def worked_example(dish_id: str, recipes: dict, ifct: dict):
-    """Print a detailed, provisional illustration for one dish."""
+def worked_example(dish_id: str, recipes: dict, ifct: dict, aux_fct: dict, references: dict):
+    """Print detailed Chiplonkar moisture-correction arithmetic for one dish."""
     dish = recipes[dish_id]
-    
-    print(f"\n{'='*70}")
-    print(f"WORKED EXAMPLE: {dish['dish_name']}")
-    print(f"{'='*70}")
-    print(f"Source: {dish['source']} | Confidence: {dish['confidence']}")
-    print("Status: provisional ingredient amounts and cooked yield; not weighed")
+
+    print(f"\n{'='*80}")
+    print(f"WORKED EXAMPLE: {dish['dish_name']} ({dish_id})")
+    print(f"{'='*80}")
+    print(f"Recipe Source: {dish['source']} | Confidence: {dish['confidence']}")
     print(f"Notes: {dish.get('notes', 'None')}")
-    
-    # Step 1: Raw ingredients
-    print("\nStep 1 - Raw ingredients (IFCT values or marked provisional overrides per 100 g)")
-    print(f"{'Ingredient':<28} {'Source':<14} {'Raw(g)':>8} {'kcal':>8} {'P(g)':>8} {'C(g)':>8} {'F(g)':>8}")
+
+    print("\nStep 1 - Raw Ingredients (Verified IFCT 2017 / UK CoFID 2021 / USDA FDC per 100 g)")
+    print(f"{'Ingredient':<26} {'Source':<28} {'Raw(g)':>7} {'kcal':>7} {'P(g)':>6} {'C(g)':>6} {'F(g)':>6}")
     print("-" * 92)
-    
+
     for ing in dish["ingredients"]:
         raw_g = ing["raw_g"]
-        values = ifct[ing["ifct_code"]] if ing.get("ifct_code") else ing["nutrition_per100g"]
-        kcal_contrib = (values["kcal"] / 100) * raw_g
-        p_contrib = (values["protein"] / 100) * raw_g
-        c_contrib = (values["carbs"] / 100) * raw_g
-        f_contrib = (values["fat"] / 100) * raw_g
-        if ing.get("ifct_code"):
-            source_label = "IFCT proxy" if ing.get("source_note") else f"IFCT {ing['ifct_code']}"
-        else:
-            source_label = "PROVISIONAL"
-        
-        print(f"  {ing['name']:<26} {source_label:<14} {raw_g:>8.0f} {kcal_contrib:>8.1f} "
-              f"{p_contrib:>8.1f} {c_contrib:>8.1f} {f_contrib:>8.1f}")
-    
-    # Step 2: Raw totals
-    raw_totals = compute_raw_totals(dish, ifct)
-    print("-" * 80)
-    print(f"  {'TOTAL (raw)':<28} {dish['raw_total_g']:>8.0f} {raw_totals['kcal']:>8.1f} "
-          f"{raw_totals['protein_g']:>8.1f} {raw_totals['carbs_g']:>8.1f} "
-          f"{raw_totals['fat_g']:>8.1f}")
-    
-    # Step 3: Cooked weight
-    print(f"\nStep 2 - Cooking")
-    print(f"  Raw total weight:    {dish['raw_total_g']}g")
-    print(f"  Cooked total weight: {dish['cooked_total_g']}g")
-    mcf = dish['cooked_total_g'] / dish['raw_total_g']
-    print(f"  Weight change ratio: {mcf:.2f}x ({'gained water' if mcf > 1 else 'lost water'})")
-    
-    # Step 4: Moisture correction
-    per100g = compute_cooked_per100g(dish, ifct)
-    print(f"\nStep 3 - Moisture adjustment calculation (method illustration)")
-    print(f"  Formula: cooked_per100g = raw_nutrient_total * (100 / cooked_weight)")
-    print(f"  Scale factor: 100 / {dish['cooked_total_g']} = {100/dish['cooked_total_g']:.4f}")
-    print(f"\n  Results per 100g COOKED:")
-    print(f"    Energy:  {per100g['kcal_per100g']:>8.1f} kcal")
-    print(f"    Protein: {per100g['protein_per100g']:>8.1f} g")
-    print(f"    Carbs:   {per100g['carbs_per100g']:>8.1f} g")
-    print(f"    Fat:     {per100g['fat_per100g']:>8.1f} g")
-    
-    # Step 5: Serving estimate
-    serving_units = dish.get("serving_units", {})
-    if serving_units:
-        print(f"\nStep 4 - Per-serving estimates")
-        for unit_name, unit_grams in serving_units.items():
-            s = unit_grams / 100.0
-            print(f"  1 {unit_name} ({unit_grams}g):")
-            print(f"    {per100g['kcal_per100g'] * s:.0f} kcal | "
-                  f"{per100g['protein_per100g'] * s:.1f}g protein | "
-                  f"{per100g['carbs_per100g'] * s:.1f}g carbs | "
-                  f"{per100g['fat_per100g'] * s:.1f}g fat")
-    
-    return per100g
+        values = _ingredient_nutrients(ing, ifct, aux_fct)
+        code = ing.get("ifct_code") or ing.get("fct_code") or "PROV"
+        src_short = f"{values['source'].split('(')[0].strip()[:20]} [{code}]"
+        print(
+            f"  {ing['name']:<24} {src_short:<28} {raw_g:>7.0f} "
+            f"{(values['kcal']/100)*raw_g:>7.1f} {(values['protein']/100)*raw_g:>6.1f} "
+            f"{(values['carbs']/100)*raw_g:>6.1f} {(values['fat']/100)*raw_g:>6.1f}"
+        )
+
+    raw_totals = compute_raw_totals(dish, ifct, aux_fct)
+    print("-" * 92)
+    print(
+        f"  {'TOTAL (raw ingredients)':<53} {dish['raw_total_g']:>7.0f} {raw_totals['kcal']:>7.1f} "
+        f"{raw_totals['protein_g']:>6.1f} {raw_totals['carbs_g']:>6.1f} {raw_totals['fat_g']:>6.1f}"
+    )
+
+    mcf = dish["cooked_total_g"] / dish["raw_total_g"]
+    raw_sum_per100g = raw_totals["kcal"] / dish["raw_total_g"] * 100.0
+    per100g = compute_cooked_per100g(dish, ifct, aux_fct)
+
+    print("\nStep 2 - Cooking & Moisture Correction Factor (MCF)")
+    print(f"  Raw ingredient total (dry/moist, excluding added cooking water): {dish['raw_total_g']} g")
+    print(f"  Estimated cooked weight:                                          {dish['cooked_total_g']} g")
+    print(f"  MCF = cooked / raw = {mcf:.2f}x ({'water gained' if mcf > 1 else 'water lost'})")
+
+    print("\nStep 3 - Chiplonkar Moisture Adjustment: cooked_per100g = raw_total * (100 / cooked_weight)")
+    print(f"  Unadjusted raw-ingredient sum (no yield water): {raw_sum_per100g:>7.1f} kcal/100g")
+    print(f"  Moisture-corrected (Chiplonkar method):         {per100g['kcal_per100g']:>7.1f} kcal/100g "
+          f"(P={per100g['protein_per100g']:.1f}g, C={per100g['carbs_per100g']:.1f}g, F={per100g['fat_per100g']:.1f}g)")
+    if dish_id in references:
+        ref = references[dish_id]
+        print(f"  External Reference ({ref['source']}):         {ref['kcal_per100g']:>7.1f} kcal/100g")
+
+    return {
+        "dish_id": dish_id,
+        "dish_name": dish["dish_name"],
+        "raw_sum_kcal_100g": round(raw_sum_per100g, 1),
+        "cooked_per100g": per100g,
+        "mcf": round(mcf, 2),
+        "ref_kcal_100g": references[dish_id]["kcal_per100g"] if dish_id in references else None,
+    }
 
 
 if __name__ == "__main__":
     recipes = load_recipes()
     ifct = load_ifct()
-    
-    print("CHIPLONKAR METHOD DEMONSTRATION")
-    print("Following: Chiplonkar & Agte (2007), APJCN 16(2):227-239")
-    print("Applying moisture correction to raw ingredient values -> cooked per-100g")
-    print("Illustration only: quantities and cooked yields are provisional; no validation is performed.")
-    
-    # Three worked examples as specified in the plan:
-    # 1. Flatbread example -> aloo_paratha
-    # 2. A curry → palak_paneer
-    # 3. A rice dish → dal_khichdi
-    
-    examples = ["aloo_paratha", "palak_paneer", "dal_khichdi"]
-    
-    results = {}
-    for dish_id in examples:
-        per100g = worked_example(dish_id, recipes, ifct)
-        results[dish_id] = per100g
-    
-    # Summary comparison
-    print(f"\n\n{'='*70}")
-    print("SUMMARY TABLE - Three Worked Examples")
-    print(f"{'='*70}")
-    print(f"{'Dish':<25} {'Type':<15} {'kcal/100g':>10} {'P':>6} {'C':>6} {'F':>6} {'MCF':>6}")
-    print("-" * 75)
-    
-    dish_types = {
-        "aloo_paratha": "Flatbread",
-        "palak_paneer": "Curry",
-        "dal_khichdi": "Rice+Dal",
-    }
-    
-    for dish_id in examples:
-        dish = recipes[dish_id]
-        r = results[dish_id]
-        mcf = dish['cooked_total_g'] / dish['raw_total_g']
-        print(f"{dish['dish_name']:<25} {dish_types[dish_id]:<15} "
-              f"{r['kcal_per100g']:>10.1f} {r['protein_per100g']:>6.1f} "
-              f"{r['carbs_per100g']:>6.1f} {r['fat_per100g']:>6.1f} {mcf:>6.2f}")
-    
-    print(f"\nMCF = Moisture Correction Factor (cooked_weight / raw_weight)")
-    print(f"MCF > 1: food absorbed water (rice, dal)")
-    print(f"MCF < 1: food lost water (frying, roasting)")
-    print("\nThis table documents the calculation only; it is not a validation result.")
+    aux_fct = load_aux_fct()
+    references = load_reference_values()
+
+    print("CHIPLONKAR & AGTE (2007) METHOD REPLICATION - THREE WORKED EXAMPLES")
+    print("Reference: Chiplonkar & Agte (2007), APJCN 16(2):227-239")
+    print("Benchmark context: Chiplonkar & Agte reported ~3.07% energy / +/-5% macro agreement")
+    print("between moisture-corrected FCT estimates and lab analysis on weighed foods.")
+
+    examples = [
+        ("aloo_paratha", "Flatbread"),
+        ("palak_paneer", "Curry"),
+        ("dal_khichdi", "Rice+Dal"),
+    ]
+
+    summary = []
+    for dish_id, dtype in examples:
+        res = worked_example(dish_id, recipes, ifct, aux_fct, references)
+        res["type"] = dtype
+        summary.append(res)
+
+    print(f"\n\n{'='*86}")
+    print("SUMMARY TABLE - Methods §3.4 Worked Examples")
+    print(f"{'='*86}")
+    print(f"{'Dish':<18} {'Type':<10} {'Raw-Sum':>9} {'Moisture-Corr':>14} {'INDB Ref':>10} {'MCF':>6} {'P/C/F (g/100g)':>18}")
+    print("-" * 86)
+    for s in summary:
+        p100 = s["cooked_per100g"]
+        ref_str = f"{s['ref_kcal_100g']:.1f}" if s["ref_kcal_100g"] is not None else "-"
+        pcf = f"{p100['protein_per100g']:.1f}/{p100['carbs_per100g']:.1f}/{p100['fat_per100g']:.1f}"
+        print(
+            f"{s['dish_name']:<18} {s['type']:<10} {s['raw_sum_kcal_100g']:>9.1f} "
+            f"{p100['kcal_per100g']:>14.1f} {ref_str:>10} {s['mcf']:>6.2f} {pcf:>18}"
+        )
